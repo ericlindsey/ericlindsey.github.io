@@ -1,0 +1,101 @@
+/* planetmechanic.net, rebuilt as a static site.
+   Colours and type follow the earlier Wix design. */
+:root {
+  --text: #27223e;
+  --header: #045184;
+  --link: #3d9be9;
+  --active: #3588cc;
+  --bg: #f5f5f5;
+  --nav-bg: #fbfbfb;
+  --muted: #969696;
+  --serif: "Times New Roman", Times, serif;
+  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 18px/1.4 var(--serif); }
+a { color: var(--link); text-decoration: none; }
+a:hover, a:focus-visible { text-decoration: underline; }
+img { max-width: 100%; height: auto; display: block; }
+
+/* Header: banner photo with title, then the menu bar */
+.banner {
+  background: #7fb6e0 url(/images/header.jpg) center / cover no-repeat;
+  height: 340px; text-align: center; padding-top: 22px;
+}
+.site-title { margin: 0; font: 45px/1.4 var(--serif); }
+.site-title a { color: var(--header); text-decoration: none; }
+.site-subtitle { margin: 10px 0 0; font: 18px/1.4 var(--sans); color: var(--header); padding: 0 12px; }
+
+.site-nav { background: var(--nav-bg); box-shadow: 0 2px 4px rgba(0,0,0,.18); position: relative; z-index: 5; }
+.site-nav ul { list-style: none; margin: 0; padding: 0; }
+.site-nav > ul { display: flex; justify-content: space-between; max-width: 920px; margin: 0 auto; padding: 0 20px; }
+.site-nav li { position: relative; }
+.site-nav a { display: block; padding: 13px 12px; font: 300 16px/22px var(--sans); color: var(--header); }
+.site-nav a:hover, .site-nav a.active { color: var(--active); text-decoration: none; }
+.site-nav .sub { display: none; position: absolute; right: 0; top: 100%; background: var(--nav-bg);
+  box-shadow: 0 2px 4px rgba(0,0,0,.18); min-width: 230px; }
+.site-nav .has-sub:hover .sub, .site-nav .has-sub:focus-within .sub { display: block; }
+
+/* Page body */
+.page { padding: 36px 0 40px; }
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+.page-research { padding: 0; }
+.band { padding: 36px 0 40px; }
+.band.alt { background: linear-gradient(#e5e5e5, #dddddd); }
+.page h2 { font: 20px/1.4 var(--sans); margin: 28px 0 18px; padding-bottom: 12px; position: relative; }
+.wrap > h2::after, .band .col > h2::after { content: ""; position: absolute; left: 0; bottom: 0; width: 116px; border-bottom: 2px solid var(--text); }
+.wrap > h2:first-child, .col > h2:first-child { margin-top: 0; }
+.page-about .col > h2, .page-about .col > h2 { padding-bottom: 0; margin-bottom: 10px; }
+.page-home h2, .page-about h2, .page-teaching-engagement h2 { font-size: 24px; }
+.page-research .rt, .page-about .rt, .page-teaching-engagement .rt { line-height: 1.2; }
+.rt p { margin: 0 0 1.4em; }
+.rt p:last-child { margin-bottom: 0; }
+.rt ul, .rt ol { margin: 0 0 1.4em; padding-left: 1.6em; }
+.rt h3 { font: bold 20px/1.4 var(--sans); color: #000; margin: 1.6em 0 1em; }
+.rt + .rt, figure + .rt, .rt + figure { margin-top: 1.4em; }
+.justify { text-align: justify; }
+.center { text-align: center; }
+.sans { font: 15px/1.15 var(--sans); }
+.sans p { margin-bottom: 1.15em; }
+.sans a { color: inherit; text-decoration: underline; }
+.page-installing-gamit-globk .sans { font-size: 14px; }
+.page-tutorials-and-code .sans { color: var(--text); line-height: 1.4; }
+.page-tutorials-and-code .sans a { color: var(--link); text-decoration: none; }
+
+figure { margin: 0; }
+.row { display: flex; gap: 24px; align-items: flex-start; margin: 0 0 2em; }
+.row > .col { min-width: 0; }
+.row + .row { margin-top: 0; }
+.wrap > .rt, .wrap > figure { margin-bottom: 2em; }
+.page-research .row, .page-about .row { margin-bottom: 2.2em; }
+
+.button { display: inline-block; border: 2px solid var(--text); padding: 10px 32px; font: 14px var(--sans); color: var(--text); }
+
+/* Footer */
+.site-footer { background: #fff; padding: 28px 20px 18px; font: 14px/1.4 var(--sans); }
+.footer-inner { max-width: 920px; margin: 0 auto; display: flex; gap: 14px; align-items: flex-start; }
+.footer-inner address { font-style: normal; flex: 1; color: var(--text); }
+.social { text-align: center; }
+.social p { margin: 0 0 10px; font-size: 12px; color: var(--muted); }
+.social a { display: inline-block; margin: 0 2px; }
+.social img { width: 31px; height: 31px; }
+.copyright { text-align: center; color: var(--muted); font-size: 12px; margin: 24px 0 0; }
+
+/* Phones */
+@media (max-width: 700px) {
+  body { font-size: 17px; }
+  .banner { height: 190px; padding-top: 14px; }
+  .site-title { font-size: 34px; }
+  .site-subtitle { font-size: 14px; margin-top: 4px; }
+  .site-nav > ul { flex-wrap: wrap; justify-content: center; padding: 4px 6px; }
+  .site-nav a { padding: 10px 9px; font-size: 15px; }
+  .site-nav .sub { display: none !important; }
+  .page { padding: 24px 16px 32px; }
+  .row { flex-direction: column; gap: 16px; }
+  .row > .col { flex: none !important; width: 100%; }
+  .col.narrow figure { max-width: 260px; }
+  .justify { text-align: left; }
+  .footer-inner { flex-wrap: wrap; }
+  .social { width: 100%; text-align: left; }
+}

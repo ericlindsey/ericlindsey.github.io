@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GAMIT/GLOBK Installation | planetmechanic</title>
+<meta name="description" content="Eric Lindsey, geodesy and crustal deformation research at the University of New Mexico.">
+<link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="banner">
+    <p class="site-title"><a href="/">Geodesy at UNM</a></p>
+    <p class="site-subtitle">Eric Lindsey, Assistant Professor, University of New Mexico</p>
+  </div>
+<nav class="site-nav" aria-label="Main">
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/about/">About</a></li>
+    <li><a href="https://www.dropbox.com/scl/fi/sm9ey2waiqb1uikvisvxd/CV_lindsey.pdf?rlkey=3e8zzh5yzvp0lfuka60ufw9s5&amp;dl=1">CV</a></li>
+    <li><a href="/research/">Research</a></li>
+    <li><a href="/teaching-engagement/">Teaching</a></li>
+    <li class="has-sub"><a href="/tutorials-and-code/" class="active">Code &amp; Tutorials</a>
+      <ul class="sub">
+        <li><a href="/installing-gamit-globk/" class="active">GAMIT/GLOBK Installation</a></li>
+        <li><a href="/gamit-globk-tutorial/">GAMIT/GLOBK Tutorial</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+</header>
+<main class="page page-installing-gamit-globk">
+<div class="wrap">
+<h2>Installing GAMIT/GLOBK on a Linux virtual machine</h2>
+<div class="rt sans">
+<p>Total download requirements, including GAMIT_GLOBK: about 2GB</p>
+<p>Last updated August 2019</p>
+<p>Starting notes</p>
+<p>These instructions have been designed to help new users of GAMIT/GLOBK install it on a Linux virtual machine in a safe environment where everything is controlled and we can guarantee expected results, like the compilers working correctly. If you are using this software for research or processing large amounts of data, using a virtual machine is not a good idea - it will slow things down significantly. You should use a native installation of Ubuntu or Mac OSX and follow the instructions for 'Linux Configuration' below.</p>
+<p>If you have already been given a .vdi (Virtual Disk Image) file created by someone else, you just need to install Virtual Box, create a new virtual machine (Linux kernel, Ubuntu 64-bit) and then select 'existing file' and navigate to your .vdi file to start it up. No need to follow all these steps. You can get VirtualBox for free <a href="https://www.virtualbox.org/wiki/Downloads" rel="noopener" target="_blank">here</a>. Easy!</p>
+<p>Virtual Machine setup</p>
+<p>f you are creating a new virtual machine, start here. Otherwise, skip down to the section “Linux configuration”.</p>
+<p>First, install the latest version of VirtualBox on your computer. You can get VirtualBox for free <a href="https://www.virtualbox.org/wiki/Downloads" rel="noopener" target="_blank">here</a>.</p>
+<p>Next, download the operating system image you want to install; it may be named “lubuntu-18.04-desktop-amd64.iso”, or something similar. If you choose Lubuntu (a smaller-file-size, stripped-down version of Ubuntu), you can download it <a href="https://lubuntu.net/downloads/" rel="noopener" target="_blank">here</a>. Another good option is <a href="https://www.centos.org/download/" rel="noopener" target="_blank">CentOS</a>, but I haven't tested these instructions on that OS yet. If you do, please let me know!</p>
+<p>Now, run VirtualBox and create a new Virtual Machine. Give it a name, and choose the RAM/disk size. For mine, I chose, 4GB RAM, and a 25 GB Disk. I chose the option “VDI (VirtualBox Disk Image)” which is the most flexible. This is fine for setting up a test VM or to process intermittent survey GPS data, but for processing large amounts of continuous GPS data, the disk size requirements will be much larger. You may need 1TB or more.</p>
+<p>Now, start the virtual machine by clicking on it. You will have to select the .iso file so that VirtualBox can open it and run the contents.</p>
+<p>(If you are using a Lubuntu disk image on a MacBook with retina display and the display seems to be corrupted, edit the settings of your new VM and change the number of CPUs to 2, and the Video memory to 128MB. As of VirtualBox version 6.0 this was no longer necessary, but it was needed in version 5.2.)</p>
+<p>Follow the on-screen instructions to install your OS (Note, do not choose “try without installing”). You have to choose “Install”. I created a username “geodesy” with the same password “geodesy”.</p>
+<p>After it is done installing, it will need to reboot, and then ask you to update the software. It’s a good idea to do this right away, but note that it will require downloading about 300MB of data.</p>
+<p>Now, install the virtual machine “guest additions” : <br>
+from the VirtualBox “Devices” menu, choose “Insert Guest Additions CD Image”. It should appear on the desktop. You can open it in the desktop to find out the path where it is located, like /media/…/. Now run:<br>
+   cd &lt;path of the CD (figure this out and enter the correct name)&gt;<br>
+   sudo ./VBoxLinuxAdditions.run<br>
+   sudo adduser $USER vboxsf</p>
+<p>We can now unmount the CD using the virtual box Devices menu. Now, restart the Virtual Machine again.</p>
+<p>Now, we can create a shared folder in the “Devices” menu. Make sure to choose a new folder on your main computer that is easy to find, and give it a short name like “shared”. Also select “permanent” and “auto-mount” options.</p>
+<h3>Linux configuration</h3>
+<p>If you are not running on a virtual machine, but rather a pre-installed Linux version, you can start here. For a virtual machine, run this section after setting up the virtual machine in the section above.</p>
+<p>Next, we need to install our own software. Open a linux terminal, and run the following commands (each one will download a small amount of data from the internet):<br>
+   sudo apt install make<br>
+   sudo apt install csh<br>
+   sudo apt install tcsh<br>
+   sudo apt install libx11-dev</p>
+<p>For GAMIT, GCC versions 7 and later do not seem to work at the moment. We have to install old versions of the compilers: 4.8 is guaranteed to run, so let's use that:<br>
+   sudo apt install gcc-4.8<br>
+   sudo apt install gfortran-4.8</p>
+<p>Since these compilers are old, they don’t automatically replace the default gcc compiler. We have to create links to these names in /usr/bin. Caution, this can overwrite your existing C and Fortran compiler! Run:<br>
+   cd /usr/bin<br>
+   sudo ln -sf gcc-4.8 gcc<br>
+   sudo ln -sf gfortran-4.8 gfortran<br>
+   cd ~</p>
+<p>Install GMT (this is also a large download, about 200MB):<br>
+   sudo apt-get install gmt gmt-dcw gmt-gshhg</p>
+<h3>GAMIT/GLOBK installation</h3>
+<p>Now, we are finally ready to install GAMIT/GLOBK: If you did not already download the software, follow these instructions:<br>
+   cd ~<br>
+   mkdir GAMIT_GLOBK<br>
+   cd GAMIT_GLOBK<br>
+   ftp -i chandler.mit.edu</p>
+<p>Enter name/pwd: these passwords change every few months. You will need to email someone with permission who can tell you the password. If no person from your institution has permission, you can email the GAMIT authors at MIT to obtain a free academic license: see <strong><a href="http://geoweb.mit.edu/~simon/gtgk/gtgk_download_form.html" rel="noopener" target="_blank">here</a></strong> for more details.</p>
+<p>   cd updates/source<br>
+   pass<br>
+   ls<br>
+   mget *<br>
+   quit</p>
+<p>Note that 'pass' turns off interactive prompting, to allow you to download many files without being asked about each one. The additional command 'bin' used to be needed to change the mode to binary, but this seems to be the default now. If you see a comment that the download mode is 'ASCII' you will need to stop and retry the download with 'bin'. Then we can simply use 'mget *' to download everything.</p>
+<p>Now, we have the software ready to install. we first have to add permission for ourselves to run the software:<br>
+   chmod +x install_software<br>
+   chmod +x install_updates</p>
+<p>Now run:<br>
+   ./install_software</p>
+<p>During the first run, it will unpack all the files, but it won’t be able to find the libX11 paths. We have to open the file “libraries/Makefile.config”, and edit the line labeled “X11LIBPATH” to the following: X11LIBPATH /usr/lib/x86_64-linux-gnu/<br>
+(note: if you are running the 32-bit version, this will be /usr/lib/i386-linux-gnu/ instead)<br>
+Now run again:<br>
+   ./install_software</p>
+<p>This takes a while, because it is compiling all the code from the source. If you followed all the steps above correctly, it should run OK. </p>
+<p>Next, we have to add several entries to our “PATH” variable. Edit the file “~/.bashrc” and add the lines:<br>
+   export <br>
+   PATH="/home/geodesy/GAMIT_GLOBK/gamit/bin:/home/geodesy/GAMIT_GLOBK/com:/home/geodesy/GAMIT_GLOBK/kf/bin:${PATH}"<br>
+   export HELP_DIR="/home/geodesy/GAMIT_GLOBK/help/"<br>
+   export INTSITUTE="EOS"</p>
+<p>Almost done. Before running the software, you will need to get a new copy of the file “otl_FES2004.grid” because the included one that comes with the download from chandler is corrupted. This file is large, about 700MB.</p>
+<p>   cd ~/gg/tables/<br>
+   rm -f otl_FES2004.grid<br>
+   ftp everest.mit.edu<br>
+username: anonymous<br>
+password: can be anything<br>
+   cd pub/GRIDS<br>
+   prompt noprompt<br>
+   bin<br>
+   get otl_FES2004.grid<br>
+   exit</p>
+<p>Recall that 'prompt noprompt' turns off prompting (optional here, since there is only one file), and 'bin' is required to avoid corrupting the file. If you want to use the VMF1 grids for removing hydrostatic delays, you can also use mget vmf1grd.[year] - note that each of these files is about 200 MB, so mget vmf1* is possible but will be a multi-GB download. Once this download completes, you should be ready to run!</p>
+<h3>Reducing the size of the Virtual Machine disk</h3>
+<p>If you have added and then removed a lot of data, you may find that the .VDI file has inflated to be much larger than the space you are actually using. You can follow these steps to reduce the size of the .VDI image:</p>
+<p>On the Lubuntu virtual machine, we first need to write zeros to all the empty space on the drive. Run:<br>
+   dd if=/dev/zero of=/var/tmp/bigemptyfile bs=4096k ; rm /var/tmp/bigemptyfile</p>
+<p>Then shut down the virtual machine, and on your local computer (if it is a linux or Mac) run:<br>
+   VBoxManage modifymedium --compact /path/to/thedisk.vdi</p>
+<p>If a windows machine, run the program VBoxManage.exe, which should open up a terminal window, and allow you to enter the same command.</p>
+<p>You can also use this technique to resize the virtual hard drive, if you need more space in the virtual machine. That command is as follows with size in MB; this example sets it to 100 GB:</p>
+<p>   VBoxManage modifyhd /path/to/thedisk.vdi --resize 100000</p>
+<h3>Other notes</h3>
+<p>Currently these instructions do not work for i386 (32-bit) lubuntu, because of a failure during the compile step related to gcc libraries. The libraries are said to be incompatible and compilation exits with an error. Unless absolutely necessary, GAMIT installation should only be attempted on a 64-bit operating system.</p>
+</div>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <a class="unm" href="https://eps.unm.edu/" target="_blank" rel="noopener"><img src="/images/unm-logo.png" alt="University of New Mexico" width="70" height="62"></a>
+    <address>
+      Eric O. Lindsey<br>
+      Assistant Professor<br>
+      Department of Earth &amp; Planetary Sciences<br>
+      University of New Mexico<br>
+      Albuquerque, NM 87131
+    </address>
+    <div class="social">
+      <p>Check out my other pages:</p>
+      <a href="https://scholar.google.com/citations?user=LmyS2dAAAAAJ&amp;hl=en&amp;oi=ao" target="_blank" rel="noopener"><img src="/images/icon-scholar.png" alt="Google Scholar" width="31" height="31"></a>
+      <a href="https://www.instagram.com/planetmechanic/" target="_blank" rel="noopener"><img src="/images/icon-instagram.png" alt="Instagram" width="31" height="31"></a>
+      <a href="https://sg.linkedin.com/in/elindsey" target="_blank" rel="noopener"><img src="/images/icon-linkedin.png" alt="LinkedIn" width="31" height="31"></a>
+      <a href="https://github.com/ericlindsey" target="_blank" rel="noopener"><img src="/images/icon-github.png" alt="GitHub" width="31" height="31"></a>
+    </div>
+  </div>
+  <p class="copyright">&copy; 2026 by Eric Lindsey</p>
+</footer>
+</body>
+</html>

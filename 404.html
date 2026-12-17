@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found | planetmechanic</title>
+<meta name="description" content="Eric Lindsey, geodesy and crustal deformation research at the University of New Mexico.">
+<link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/site.css">
+<script>
+// The research-tools repo was renamed from "research" to "tools" (Dec 2026):
+// send old links such as /research/<app>/... to /tools/<app>/...
+(function () {
+  var m = location.pathname.match(/^\/research\/(.+)$/);
+  if (m) location.replace('/tools/' + m[1] + location.search + location.hash);
+})();
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="banner">
+    <p class="site-title"><a href="/">Geodesy at UNM</a></p>
+    <p class="site-subtitle">Eric Lindsey, Assistant Professor, University of New Mexico</p>
+  </div>
+<nav class="site-nav" aria-label="Main">
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/about/">About</a></li>
+    <li><a href="https://www.dropbox.com/scl/fi/sm9ey2waiqb1uikvisvxd/CV_lindsey.pdf?rlkey=3e8zzh5yzvp0lfuka60ufw9s5&amp;dl=1">CV</a></li>
+    <li><a href="/research/">Research</a></li>
+    <li><a href="/teaching-engagement/">Teaching</a></li>
+    <li class="has-sub"><a href="/tutorials-and-code/">Code &amp; Tutorials</a>
+      <ul class="sub">
+        <li><a href="/installing-gamit-globk/">GAMIT/GLOBK Installation</a></li>
+        <li><a href="/gamit-globk-tutorial/">GAMIT/GLOBK Tutorial</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+</header>
+<main class="page page-404">
+<div class="wrap">
+<h2>Page not found</h2>
+<div class="rt">
+<p>Sorry, that page doesn't exist. Try the <a href="/">home page</a>, or the menu above.</p>
+</div>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <a class="unm" href="https://eps.unm.edu/" target="_blank" rel="noopener"><img src="/images/unm-logo.png" alt="University of New Mexico" width="70" height="62"></a>
+    <address>
+      Eric O. Lindsey<br>
+      Assistant Professor<br>
+      Department of Earth &amp; Planetary Sciences<br>
+      University of New Mexico<br>
+      Albuquerque, NM 87131
+    </address>
+    <div class="social">
+      <p>Check out my other pages:</p>
+      <a href="https://scholar.google.com/citations?user=LmyS2dAAAAAJ&amp;hl=en&amp;oi=ao" target="_blank" rel="noopener"><img src="/images/icon-scholar.png" alt="Google Scholar" width="31" height="31"></a>
+      <a href="https://www.instagram.com/planetmechanic/" target="_blank" rel="noopener"><img src="/images/icon-instagram.png" alt="Instagram" width="31" height="31"></a>
+      <a href="https://sg.linkedin.com/in/elindsey" target="_blank" rel="noopener"><img src="/images/icon-linkedin.png" alt="LinkedIn" width="31" height="31"></a>
+      <a href="https://github.com/ericlindsey" target="_blank" rel="noopener"><img src="/images/icon-github.png" alt="GitHub" width="31" height="31"></a>
+    </div>
+  </div>
+  <p class="copyright">&copy; 2026 by Eric Lindsey</p>
+</footer>
+</body>
+</html>
