@@ -7,6 +7,14 @@
 <meta name="description" content="Eric Lindsey, geodesy and crustal deformation research at the University of New Mexico.">
 <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/site.css">
+<script>
+// The research-tools repo was renamed from "research" to "tools" (Dec 2026):
+// send old links such as /research/<app>/... to /tools/<app>/...
+(function () {
+  var m = location.pathname.match(/^\/research\/(.+)$/);
+  if (m) location.replace('/tools/' + m[1] + location.search + location.hash);
+})();
+</script>
 </head>
 <body>
 <header class="site-header">
