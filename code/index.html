@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code | planetmechanic</title>
+<meta name="description" content="Eric Lindsey, geodesy and crustal deformation research at the University of New Mexico.">
+<link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="banner">
+    <p class="site-title"><a href="/">Geodesy at UNM</a></p>
+    <p class="site-subtitle">Eric Lindsey, Assistant Professor, University of New Mexico</p>
+  </div>
+<nav class="site-nav" aria-label="Main">
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/about/">About</a></li>
+    <li><a href="https://www.dropbox.com/scl/fi/sm9ey2waiqb1uikvisvxd/CV_lindsey.pdf?rlkey=3e8zzh5yzvp0lfuka60ufw9s5&amp;dl=1">CV</a></li>
+    <li><a href="/research/">Research</a></li>
+    <li><a href="/teaching-engagement/">Teaching</a></li>
+    <li class="has-sub"><a href="/tutorials-and-code/" class="active">Code &amp; Tutorials</a>
+      <ul class="sub">
+        <li><a href="/installing-gamit-globk/">GAMIT/GLOBK Installation</a></li>
+        <li><a href="/gamit-globk-tutorial/">GAMIT/GLOBK Tutorial</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+</header>
+<main class="page page-code">
+<div class="wrap">
+<h2>Projects</h2>
+<p><a class="button" href="/research/">RESEARCH</a></p>
+<div class="rt sans">
+<p>Slice: Efficient Bayesian Monte Carlo sampler for inverse problems. <br/> Given a misfit function, forward model, and error statistics, the algorithm efficiently generates a set of samples with a distribution matching the model's posterior probability distribution function (pdf). Slice is related to the Gibbs sampling method, but without the requirement for an analytic form of the pdf along each dimension. Compared to the Metropolis method, the algorithm has a very low inter-sample correlation length and thus is extremely efficient -- the 'burn in' period is typically only a few hundred samples per dimension. Convergence is not a problem except in cases of extreme correlations or widely separated misfit minima. </p>
+<p>This is a Fortran-90 implementation of the algorithm described in Neal, R. M. (2003), Slice sampling, Ann. Stat., 31, 705–767. Also includes basic plotting scripts, and a grid sampling routine with the same inputs/outputs that may be faster in very low dimensional cases. More details are available in the readme. </p>
+<p>SliceMPI: Parallelization of the above code. Makes use of the statistical independence of each Markov Chain to run efficiently on an arbitrary number of processors. </p>
+<p>Remove_restore: Wavenumber-domain combination of GPS and InSAR. <br/> InSAR data provides extremely high resolution velocity measurements, but is subject to significant long-wavelength errors. GPS data provides high accuracy at long wavelengths, but is very low resolution. This method combines the two via a simple interpolation and filtering method, producing one dataset controlled by GPS at long wavelengths, while retaining unaltered InSAR coverage of short-wavelength features. </p>
+<p>This is my own implementation of the methods described in Tong, X. et al. (2013), High-resolution interseismic velocity data along the San Andreas Fault from GPS and InSAR, J. Geophys. Res., 118, 1-21. For an example of how to project and interpolate the GPS data, see interp_gps.m. You will also need the components of the satellite look vector, which get_look.sh can provide. </p>
+</div>
+<h2>Tutorials</h2>
+<div class="rt sans">
+<p>A collection of scripts, notes, and short programs I've written to make some common tasks I do easier. If you find them useful I'd love to hear your comments or suggestions. Of course, no warranty is implied but I will be happy to answer questions. <br>
+GPS<br/> See my tutorial pages here. Basic instructions for using:<br/> Sharc<br/> TEQC<br/> GAMIT<br/> GLOBK<br/> Track<br/> GAMIT/GLOBK/Track installation<br>
+rinex_all.py: Automate the creation of RINEX files from raw GPS data. You provide metadata including site name, serial numbers, antenna slant heights, etc., and the script converts the raw data to a RINEX file with correct headers. Uses UNAVCO's teqc utility; currently accepts Ashtech Z-12 R-files. Also requires teqc_util.py. Input tables: info.dat(observation metadata), slant.dat (antenna dimensions from ~/gg/tables/hi.dat). <br>
+GMTSAR<br/></p>
+</div>
+<h2>Utilities</h2>
+<div class="rt sans">
+<p>A collection of scripts, notes, and short programs I've written to make some common tasks I do easier. If you find them useful I'd love to hear your comments or suggestions. Of course, no warranty is implied but I will be happy to answer questions. </p>
+<p>GPS<br>
+rinex_all.py: Automate the creation of RINEX files from raw GPS data. You provide metadata including site name, serial numbers, antenna slant heights, etc., and the script converts the raw data to a RINEX file with correct headers. Uses UNAVCO's teqc utility; currently accepts Ashtech Z-12 R-files. Also requires teqc_util.py. Input tables: info.dat(observation metadata), slant.dat (antenna dimensions from ~/gg/tables/hi.dat). </p>
+<p>GMTSAR<br/> stack.sh: Stacking of interferograms produced in GMTSAR. Stacking is done in radar coordinates and the result may be masked via a correlation threshold. Written in bash, not csh -- but you can call it from any command line.<br>
+2d-decompose.gmt: If you have two independent datasets from opposing look directions, this script decomposes the information into two alternative directions, assuming the third is zero. For example, fault-parallel and vertical for a strike-slip environment.<br>
+gmtsar2roi_int.csh, roi2gmtsar_int.csh: Convert between GMTSAR-style Scene1:Scene2 and ROI_PAC-style yymmdd_ yymmdd interferogram lists.<br>
+get_look.sh: Easily get satellite look vector components as grd files, based on the DEM.</p>
+<p>GMT<br/> showgrd.gmt: Automates basic plotting of spatial data with the Generic Mapping Toools (GMT). Options include selection and scaling of the color palette, illumination of the image using a topo file, fault map overlays, and direct passing of other GMT arguments. For example, if you have a dataset in "data.grd" and topography in "topo.grd", you could use "showgrd.gmt -G data.grd -T topo.grd -I" to produce an image of the data with shading provided by the topography. You can even output the GMT commands to a file for further customization.<br>
+proj.gmt, proj1.gmt, projdat.gmt: Extract, plot and save profiles across a spatial data set using GMT. You input the dataset and specify the rectangular profile via center point, azimuth, and dimensions. Variations allow selection of single or multiple profiles from either .grd or ASCII files. Requires showgrd to plot the profile on top of the image.</p>
+<p>Matlab<br/> exportcpt.m, importcpt.m: Read/write GMT-formatted .cpt files from Matlab/Octave. As easy as it sounds.</p>
+<p>UNIX Shell<br/> plot.sh: Quickly view data from selected columns using GNUplot. Example: "plot.sh data.dat 2 3 4" to plot cols. 3 and 4 vs col. 2.<br>
+date.sh: Simple bash function to convert Julian date to decimal year.<br>
+renameall.sh: Rename all files under a given path via the pattern s/str1/str2/</p>
+<p>Perl<br/> add_apr.pl: Adds ECEF coordinates to RINEX files matching names found in your GAMIT-produced .apr or l-file.<br>
+interp1d.pl: 1-D linear interpolation from the command line. What could be simpler? <br>
+ecef2lla.pl, lla2ecef: Convert between the earth-centered, earth-fixed (XYZ) coordinate system and geodetic lon, lat, altitude (WGS84). Reads from stdin, writes to stdout. Optional flag also rotates vectors (eg. uncertainties, assumed uncorrelated) specified in cols. 4-6.<br/></p>
+</div>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <a class="unm" href="https://eps.unm.edu/" target="_blank" rel="noopener"><img src="/images/unm-logo.png" alt="University of New Mexico" width="70" height="62"></a>
+    <address>
+      Eric O. Lindsey<br>
+      Assistant Professor<br>
+      Department of Earth &amp; Planetary Sciences<br>
+      University of New Mexico<br>
+      Albuquerque, NM 87131
+    </address>
+    <div class="social">
+      <p>Check out my other pages:</p>
+      <a href="https://scholar.google.com/citations?user=LmyS2dAAAAAJ&amp;hl=en&amp;oi=ao" target="_blank" rel="noopener"><img src="/images/icon-scholar.png" alt="Google Scholar" width="31" height="31"></a>
+      <a href="https://www.instagram.com/planetmechanic/" target="_blank" rel="noopener"><img src="/images/icon-instagram.png" alt="Instagram" width="31" height="31"></a>
+      <a href="https://sg.linkedin.com/in/elindsey" target="_blank" rel="noopener"><img src="/images/icon-linkedin.png" alt="LinkedIn" width="31" height="31"></a>
+      <a href="https://github.com/ericlindsey" target="_blank" rel="noopener"><img src="/images/icon-github.png" alt="GitHub" width="31" height="31"></a>
+    </div>
+  </div>
+  <p class="copyright">&copy; 2026 by Eric Lindsey</p>
+</footer>
+</body>
+</html>

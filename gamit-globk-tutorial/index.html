@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GAMIT/GLOBK Tutorial | planetmechanic</title>
+<meta name="description" content="Eric Lindsey, geodesy and crustal deformation research at the University of New Mexico.">
+<link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="banner">
+    <p class="site-title"><a href="/">Geodesy at UNM</a></p>
+    <p class="site-subtitle">Eric Lindsey, Assistant Professor, University of New Mexico</p>
+  </div>
+<nav class="site-nav" aria-label="Main">
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/about/">About</a></li>
+    <li><a href="https://www.dropbox.com/scl/fi/sm9ey2waiqb1uikvisvxd/CV_lindsey.pdf?rlkey=3e8zzh5yzvp0lfuka60ufw9s5&amp;dl=1">CV</a></li>
+    <li><a href="/research/">Research</a></li>
+    <li><a href="/teaching-engagement/">Teaching</a></li>
+    <li class="has-sub"><a href="/tutorials-and-code/" class="active">Code &amp; Tutorials</a>
+      <ul class="sub">
+        <li><a href="/installing-gamit-globk/">GAMIT/GLOBK Installation</a></li>
+        <li><a href="/gamit-globk-tutorial/" class="active">GAMIT/GLOBK Tutorial</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+</header>
+<main class="page page-gamit-globk-tutorial">
+<div class="wrap">
+<h2>GPS tutorial: basics of GAMIT/GLOBK</h2>
+<div class="rt sans">
+<p>Basic instructions and examples for processing a set of survey GPS sites with GAMIT/GLOBK (version 10.7)</p>
+<p>Last updated August 2019, Eric Lindsey</p>
+<p>Modified from an earlier version posted at igppweb.ucsd.edu/~elindsey/ (this page no longer exists).</p>
+<p>The workflow described below was used during a GPS processing workshop I taught with U Pyae Sone Aung in Naypyidaw, July 9-13, 2018, and at EOS in Singapore, August 19 - 22, 2019.</p>
+<p><strong>Disclaimer:</strong> This tutorial is not guaranteed to be a definitive processing workflow for your GPS data. There are many ways to use this software and your data may require special care that is not discussed here. Please feel free to email me (elindsey -at- ntu.edu.sg) if you have any trouble with this tutorial, but don’t complain to any of the authors of GAMIT at MIT (with whom I am not affiliated) if you find a bug in this workflow or it is not working for you - they will just redirect your question to me. </p>
+<p>You are encouraged to read the GAMIT/GLOBK manual available at <u><a href="http://geoweb.mit.edu/gg/" rel="noopener" target="_blank">http://geoweb.mit.edu/gg/</a></u> in detail to understand the reason behind each step, along with the many other options that this brief tutorial completely skips over. There are also helpful lecture notes available from the short courses held at UNAVCO - <u><a href="https://www.unavco.org/education/professional-development/short-courses/course-materials/gps/gps.html" rel="noopener" target="_blank">https://www.unavco.org/education/professional-development/short-courses/course-materials/gps/gps.html</a></u>. There are many other great resources on the UNAVCO web page as well. If you are going to use this software for research or professional purposes, I strongly recommend attending one of these workshops.</p>
+<h3>Summary</h3>
+<p>1. run sh_setup -yr<br/> 2. place rinex data in rinex/ folder<br/> 3. edit sites.defaults and station.info (list all IGS / reference sites you want to include, and setup metadata)<br/> 4. edit lfile. (set apriori positions for all your sites)<br/> 5. check sittbl. (optional. constrain one or more CGPS sites with known position)<br/> 6. Run: sh_gamit -expt expt -s YYYY DDD DDD -pres ELEV -orbit IGSF<br/> 7. Run sh_glred to create .org file, plots, and time series<br/> 8. Make multi-year combined .org file and time series<br/> 9. Run globk to make velocities</p>
+<h3>Key folders in the GAMIT/GLOBK file structure</h3>
+<p>2018/ etc. - you should have one top directory for each year:<br>
+    tables/ - all the setup and metadata information for this year goes here.<br>
+    rinex/ - your rinex data for this year goes here<br>
+    001/ etc. - there will be one folder containing the intermediate processing results from each day of the year<br>
+    gsoln/ - the final coordinate solutions are here, after running sh_glred<br>
+vsoln/ - if you are doing velocity solutions, place a folder named vsoln/ next to all your year directories. This step is not currently part of this tutorial.</p>
+<h3>Getting started</h3>
+<p>- For installation, the GAMIT home directory needs a soft link: ~/gg -&gt; /path/to/GAMIT. See instructions at the GAMIT/GLOBK website for software download and installation.<br>
+- don't run GAMIT from a folder whose name contains spaces, periods, or other non-alphanumeric characters. This can cause an unexpected error<br>
+- double check that you run each command from the proper directory. eg: sh_upd_stnfo must be run from within tables/<br>
+- For this tutorial, make extra sure your rinex header information are correct for every file (antenna type matching those in rcvant.dat, correct antenna height, etc.). This is the most common source of an undetected error in GPS positions. It may be a good idea to get someone else to double-check your file headers.</p>
+<h3>Step 1. setup year/ folder and get default tables</h3>
+<p>First, set up the year directory. Create a directory called (for example, if our data is from 2018). If your data spans multiple years, you will have to create several separate directories, and do all the steps below in each directory. </p>
+<p>   mkdir 2018<br>
+   cd 2018</p>
+<p>Next, we need to set up the gamit tables/ directory. In the year directory, run:</p>
+<p>   sh_setup -yr 2018</p>
+<p>This copies the default tables/ folder from ~/gg/ for gamit to get started. Now, we will need to edit them to suit our needs.</p>
+<h3>Step 2. setup rinex/ folder</h3>
+<p>    mkdir rinex/</p>
+<p>Place rinex data from the year 2018 (any files ending in .18o, .18d, .18o.gz, or .18d.gz) in the rinex/ folder. Double-check to make sure all the rinex headers have correct information, for every day and every site! Even a single typo here can cause big problems later.</p>
+<p><u>Optional: get rinex for IGS sites</u></p>
+<p>This is only necessary if we are going to run our processing in an offline mode. If you have a good internet connection, it is much easier to skip this, and follow the “with internet” instructions below.</p>
+<p>Example: get 14 days of data in March 2018:<br>
+   cd rinex/<br>
+   sh_get_rinex -archive cddis sopac unavco olg -yr 2018 -doy 70 -ndays 14 -sites  lhaz cusv hyde iisc ntus bako pimo hksl hkws jfng shao bjfs coco xmis pol2 dgar </p>
+<p><u><strong>Notes on file compression</strong></u></p>
+<p>Manually compressing and uncompressing rinex data is not needed for GAMIT (it knows how to read both compressed and uncompressed data), but you may want to compress the data if you are sending someone a copy:</p>
+<p>sh_rnx2crx -c y -d y -f *.18o</p>
+<p>If you need to uncompress the rinex (for example, to double-check the header information), you can use the following commands:</p>
+<p>gunzip : this will convert any files ending in (for example) .18d.gz to .18d, or from .18o.gz to .18o. Example:</p>
+<p>gunzip *.gz</p>
+<p>sh_crx2rnx: this will convert files ending in d (Hatanaka compressed rinex) to o (standard rinex). Example</p>
+<p>sh_crx2rnx -c n -d y -f *.18d</p>
+<h3>Step 3. setup IGS site information and metadata</h3>
+<p><strong><u>Option 1: with internet: add ftprnx and xstinfo (run sh_gamit online, and pre-create the station.info)</u></strong></p>
+<p>edit sites.defaults</p>
+<p>Because the IGS rinex data have not been downloaded, here you must list all the continuous sites that you want to include in your network for double-differencing and to fix the absolute position. For example, here is a current list of ~16 options to use for SE Asia.</p>
+<p>** KEY NOTE: there is one invisible space character (‘ ‘) before every line. If you do not include this space, GAMIT will ignore that line. This is true for nearly all gamit configuration files. Take note! ** </p>
+<p> all_sites expt xstinfo<br>
+ lhaz expt ftprnx xstinfo<br>
+ cusv expt ftprnx xstinfo<br>
+ hyde expt ftprnx xstinfo<br>
+ iisc expt ftprnx xstinfo<br>
+ ntus expt ftprnx xstinfo<br>
+ bako expt ftprnx xstinfo<br>
+ pimo expt ftprnx xstinfo<br>
+ hksl expt ftprnx xstinfo<br>
+ hkws expt ftprnx xstinfo<br>
+ jfng expt ftprnx xstinfo<br>
+ shao expt ftprnx xstinfo<br>
+ bjfs expt ftprnx xstinfo<br>
+ coco expt ftprnx xstinfo<br>
+ xmis expt ftprnx xstinfo<br>
+ pol2 expt ftprnx xstinfo<br>
+ dgar expt ftprnx xstinfo</p>
+<p>These are most of the IGS sites located within about 3000km of the survey data that we were processing when this example was written.<br>
+Older sites you may consider for older data in the same region, that may not exist now: kunm,wuhn,lck3,pbr2. To search for sites that exist near a specific location and date range, you can try searching at UNAVCO’s DAI, which has a good graphical interface: <u><a href="https://www.unavco.org/data/gps-gnss/data-access-methods/dai2/app/dai2.html" rel="noopener" target="_blank">https://www.unavco.org/data/gps-gnss/data-access-methods/dai2/app/dai2.html</a></u> (requires Adobe Flash)</p>
+<p> - The 4-letter code 'expt' is the name of our experiment. If you prefer, you could use any other 4-letter name, like ’sv18’ that is more descriptive for your project. This name does not affect any of the results, but you have to make sure to use the same name throughout all the processing below.</p>
+<p> - The code ‘ftprnx’ tells GAMIT to download the rinex files for this site via FTP. This will require a good internet connection when you run sh_gamit, because it may download several hundred MB of data. If you already downloaded the data for this site, you don’t have to include ‘ftprnx’. </p>
+<p>The code ‘xstinfo’ tells GAMIT not to update the information in the station.info file for this site.</p>
+<p>Now, we need to update the station.info table with the antenna heights, model and serial numbers that are included in the RINEX headers. </p>
+<p>So that this doesn’t take forever, first we need to separate most of the huge station.info file (just keeping the header) and put it somewhere else. We will keep only those stations specified in our sites.defaults (those that have the argument ‘ftprnx’), using the command:</p>
+<p>   sh_upd_stnfo -l sd<br>
+   mv station.info.new  station.info</p>
+<p>This should create a much smaller station.info file. </p>
+<p>Next, make sure the rinex files for all sites we want to process are in the rinex/ directory (see the diagram above for the file structure). Now enter (still from the tables/ directory):</p>
+<p>   sh_upd_stnfo -files ../rinex/*o</p>
+<p>Now, have a look at the station.info file and make sure that the metadata has been read correctly for your sites. To find the newly updated sites you can search for the string “mstinf”</p>
+<p>(Optionally, we could have left off the 'xstinfo' commands in sites.defaults, then we wouldn't have to do this step. But this gives us a way to double-check that everything has been prepared correctly, before we run sh_gamit.)</p>
+<p><strong><u>Option 2. without ftprnx and xstinfo (for pre-downloaded IGS rinex data, and use automatic station.info creation)</u></strong></p>
+<p>If you have pre-downloaded the IGS rinex data (see instructions at the end of this file), you could modify sites.defaults to have only one line:</p>
+<p> all_sites expt</p>
+<p>(note, there is still one space at the start of the line!) This is the simplest way to set up your sites.defaults. Because we left out “xstinfo”, sh_gamit will automatically create station.info during its processing, and we don’t have to set it up beforehand.</p>
+<p>However, note that the current station.info file is huge, with over 20,000 lines! Because of this, sh_gamit could take up to several hours to update the file with your rinex data, a pointless waste of time. To avoid this issue, we should first enter all our IGS sites in sites.defaults with the option “ftprnx”, as described in Option 1 above, and run “sh_upd_stnfo -l sd”. This will create a new file station.info.new, containing only the lines relevant to the IGS stations we are using. You can then rename this file to station.info (‘mv station.info.new station.info’) and delete the list of IGS stations from sites.defaults.</p>
+<h3>Step 4. update lfile.</h3>
+<p>We need to input good a-priori coordinates for every site (~1-10m accuracy) to the file named “lfile.” to give gamit a starting point for the processing. These can be taken from an earlier occupation, or other prior information like a handheld GPS measurement, or from the rinex header. If they are not known, several options exist for obtaining good coordinates. In order of increasing complexity, these are:</p>
+<p><u>Option a.</u> rx2apr rinex header extraction. The easiest way to get the coordinates from the rinex headers. From your rinex/ folder:</p>
+<p>   cd rinex/<br>
+   grep POSITION *18o &gt; positions.txt<br>
+   rx2apr positions.txt 2018 071</p>
+<p>Here, the date you enter can be anything, but should be close to the time of your survey. This method works well if the coordinates in the rinex header are good, but note that they are occasionally very wrong (e.g. zero), and will cause gamit to fail (you may get an error like “geodetic height unreasonable”. In this case, check the coordinate for that site and use another method (below) to update it).</p>
+<p><u>Option b.</u> Positions from a handheld GPS, or google earth, converted to Earth-Centered, Earth-Fixed coordinates (XYZ), using the GAMIT interactive command 'tform' or another conversion program. These need to be accurate to work well; be careful!</p>
+<p><u>Option c.</u> Automated online processing: Upload a single rinex file via ftp; this method is slow but does a full GAMIT run, so it generally finds the coordinates to within ~1cm or better, using nearby continuous stations. There are several services that can do this processing for us:<br>
+    - SOPAC: <a href="http://sopac.ucsd.edu/cgi-bin/SCOUT.cgi" rel="noopener" target="_blank">http://sopac.ucsd.edu/cgi-bin/SCOUT.cgi</a><br>
+    - APPS: <a href="https://apps.gdgps.net/apps/index.php" rel="noopener" target="_blank">https://apps.gdgps.net/apps/index.php</a><br>
+    - AUSPOS: <a href="http://www.ga.gov.au/bin/gps.pl" rel="noopener" target="_blank">http://www.ga.gov.au/bin/gps.pl</a></p>
+<p><u>Option d.</u> Teqc qc-full mode: first, get nav info, eg.:<br>
+        sh_get_nav -archive sopac -yr 2018 -doy 071 -ndays 1</p>
+<p>      Then run teqc in qc mode with the nav data as input, eg.:<br>
+        teqc +qc -nav brdc0710.18n rinex/yngn0710.18o</p>
+<p>      The resulting positions are frequently off by ~10m or so, but they may be good enough for a first pass in GAMIT.</p>
+<p>Once you have all your site coordinates in the .apr file format, add them to the file called  “lfile.” in the tables folder (yes, it has a dot at the end of the name).</p>
+<h3>Step 5. Check sittbl.</h3>
+<p>We need to ensure there is a constraint in the adjustments GAMIT is permitted to make to at least one station, or it will never find a good solution. As long as you are using some core IGS sites for your reference stations (step 3 above), you probably don’t need to change anything. Just make sure that at least two or three of your selected IGS sites have an entry in sittbl. that looks like this:</p>
+<p>SHAO              NNN    0.050 0.050  0.050</p>
+<p>Caution: Note that this file is very sensitive to the exact format. The number of spaces between each column must be exactly the same as in the current format for the existing lines. If you have a missing or extra space, or a tab character, sh_gamit will fail. Modify at your own risk!</p>
+<h3>Step 6. Run GAMIT</h3>
+<p>At last, we're ready to run gamit!</p>
+<p><strong><u>Option 1. with an internet connection.</u></strong></p>
+<p>Gamit is much simpler to run with an internet connection, because it needs to download orbit information. This is still true even if you previously downloaded IGS rinex data.</p>
+<p>   cd .. (now we are in the YYYY directory)<br>
+   sh_gamit -expt expt -d YYYY DDD DDD ... -pres ELEV -orbit IGSF</p>
+<p>For example, for days 071 – 074 in year 2018, the command would be:</p>
+<p>   sh_gamit -expt expt -s 2018 071 074 -pres ELEV -orbit IGSF</p>
+<p>This will run the gamit programs makexp, makex, fixdrv, and csh bexpt2.bat, all together automatically. The options we gave mean to process the experiment named 'expt', for each day within the range (days 071 – 074 of 2018); to plot residuals vs. elevation; and to use the IGS Final orbits (other options include IGSR for “rapid” orbits, which are available shortly after the day of data. IGSF are released 2 weeks after each day, or slightly later).</p>
+<p><strong><u>Option 2. without internet.</u></strong></p>
+<p>It’s possible to run sh_gamit without a live internet connection, but you need to download some data first. You will need to get orbits and nav files for each day, plus one day before and one day after. For example, if we are running days 071 – 074 from year 2018, we should first run:</p>
+<p>   mkdir gfiles<br>
+   cd gfiles<br>
+   sh_get_orbits -orbit igsf -yr 2018 -doy 070 -ndays 6<br>
+   cd ..</p>
+<p>   mkdir brdc<br>
+   cd brdc<br>
+   sh_get_nav -yr 2018 -doy 070 -ndays 6<br>
+   cd ..</p>
+<p>Now, we can run sh_gamit with a slightly modified set of options. We change the “-orbit” flag to “-orbt” (no i for no internet?) with the option igsg instead of igsf, and add “-noftp”:</p>
+<p>   sh_gamit -expt expt -s 2018 071 074 -pres ELEV -orbt igsg -noftp</p>
+<p>For either of these two options (with/without internet), sh_gamit is the slowest step in the process, and it will be even slower if you have included a lot of IGS or continuous stations. For a total of 20 stations including IGS, I estimate about 5-10 minutes runtime per day of data on a normal laptop.</p>
+<p><strong><u>Inspecting the sh_gamit solution.</u></strong></p>
+<p>After running sh_gamit on each day’s data, you should check to make sure that the results are sensible. A good way is to inspect the summary file: for example, for day 071, it is</p>
+<p>   cat 071/sh_gamit_071.summary</p>
+<p>Here, you should see some statistics about the run.</p>
+<p>Look at the RMS for the two best/worst sites: there is one column for each satellite, with an average in the first column. According to the GAMIT authors, we expect to see all values less than 10 mm. For our example processing with Topcon receivers and small (non-ground-plane) antennas, we seem to get RMS values around 15 mm. This is not ideal, but still seems to work OK for this survey.</p>
+<p>If you want to look at the RMS for all sites, you can use the command: “grep RMS 071/autcln.post.sum”. This is the output of the postfit solution from the GAMIT program “autcln”.</p>
+<p>In the summary file, the 4 lines below the RMS values list prefit and postfit nrms values. According to the GAMIT authors, the postfit nrms should be less than 0.2. In practice, it is always about 0.18 for a good solution, and may only be 0.21 for a bad solution.</p>
+<p>At the bottom, there may be a list of coordinates that were updated in the lfile. If you know that you put very good coordinates in the lfile. (from a previous gamit run), then you should not see any updated sites (they are only updated if the difference is more than 30cm). If your initial coordinates were approximate (from the rinex header, or another approximate source), then you may see some updated coordinates. If any coordinates were updated, you should run sh_gamit a second time for that day’s data. You should first delete the whole day directory, e.g. “rm -rf 071/“. Then run sh_gamit again.</p>
+<p>Because we added the option "pres ELEV" you can also look at sky plots of the residuals, and residuals vs. elevation, found in the folder figs/. Look for sites with very large residuals compared to the others - that may be an indication of a noisy site, probably due to multi path or water vapor. If you see a very strange (asymmetric) pattern in the plot of residuals vs. elevation angle, this may be an indication that you have the wrong antenna name. Check the rinex header! If it is wrong, delete that line from the station.info and create it again, then delete the day directory and run sh_gamit again.</p>
+<h3>Step 7. Run GLOBK: use sh_glred to solve the reference frame and get final coordinates</h3>
+<p>First, get a default set of .cmd files (globk.cmd and glorg.cmd):</p>
+<p>   sh_glred -cmd</p>
+<p>Now, we need to modify this to specify our stabilization sites, which should be all the IGS sites we used in the processing above.</p>
+<p>The default set of stabilisation sites does not have enough IGS sites from our current processing. Edit the file 'glorg.cmd' to find the following line (around line 90) and comment it out (by adding a character like 'x' at the start of the line):<br>
+x source ~/gg/tables/igs14_comb.stab_site</p>
+<p>Then, add a new line with your selected list of IGS sites that have excellent known positions (note, there must be a space at the start of the line): <br>
+ stab_site lhaz cusv hyde iisc ntus bako pimo hksl hkws jfng shao bjfs coco xmis pol2 dgar </p>
+<p>Now, we can run sh_glred and specify the full timespan of our data for which we have run sh_gamit above:    </p>
+<p>sh_glred -expt expt -s 2018 071 2018 074 -opt H G T</p>
+<p>Done! There are plots in gsoln/plots_[date], and averaged coordinates with residuals in gsoln/res_[date]. You can get a nicely formatted time series by running:</p>
+<p>   mkdir pos<br>
+   tssum pos pbo.final_frame gsoln/*org</p>
+<p>This specifies to create the time series in the folder pos/, with the format “pho.final_frame” (this is a nice standard time series format), and to use all the .org files from the gsoln directory. The org files contain all the final information from the solution for each day, so tssum is really just reformatting that information.</p>
+<p><u>Optional:</u> Combine data from each survey (skip for continuous GPS processing)</p>
+<p>If we are doing survey processing, it is helpful to first combine the results from each survey into one file, to ensure consistency of the solution. From each year directory we have to run sh_glred with the -ncomb option to specify the number of days to combine:</p>
+<p>   sh_glred -expt expt -globk_cmd_prefix COMB -opt G -ncomb 4 -s 2018 071 2018 074</p>
+<p>If you have some surveys conducted at different times during the year, you should combine these separately for each different timespan. The GAMIT authors suggest that you should not combine more than a few weeks of data into a single file.</p>
+<p>Step 8. Make multi-year time series</p>
+<p>After completing the steps above to process each year of data, it’s time to combine the results together to create our full time series and estimate velocities! Compared to the previous steps (especially sh_gamit), this is a very quick step now that all the low-level processing is done.</p>
+<p>Go up one directory, so that you are in the folder that contains all the year folders.</p>
+<p>Running sh_glred has produced ‘h’ files, which are the equivalent of the .org file but in a computer-readable format and with all the full covariance matrices preserved. After running all years of data through sh_gamit and sh_glred, we can use these to create a combined solution for all years. From the directory above the individual year/ directories:</p>
+<p>   mkdir vsoln<br/> cd vsoln</p>
+<p>Get a list of all the h-files created in the last step:</p>
+<p>   ls ../????/gsoln/h*glx &gt; expt.gdl</p>
+<p>Next, run glred (note, not sh_glred here) to produce one combined .org file. Note that we have to delete any existing .org files in this directory first, since glred will not do it automatically.</p>
+<p>   \rm globk_replong.org globk_replong.log<br/> glred 6 globk_replong.prt  globk_replong.log expt.gdl  globk.cmd &gt; glred.out</p>
+<p>Now, create the time series from the combined files:<br/><br>
+   mkdir pos<br/> tssum pos eos.final.itr14 -R globk_replong.org</p>
+<p>Step 9. Make velocities</p>
+<p>Finally, we can get velocities and plot arrows:</p>
+<p>    globk 6 globk_vel.prt globk_vel.log expt.gdl globk.cmd VEL<br/> sh_plotvel -ps mmtest -f globk_vel.org -R85/105/15/25 -factor 0.75 -arrow_value 20  -page L</p>
+<p>This creates a file ‘mmtest.ps’ that is a very bare-bones map of the velocities. Check it out:</p>
+<p>    gs mmtest.ps </p>
+<p>If we want to plot our own, we can get a text file with all the velocities:</p>
+<p>    sh_org2vel -file globk_vel.org</p>
+<p>This creates a file ‘globk_vel.vel’ that has a nicely formatted list of velocities. A GMT command to plot them might look like this:</p>
+<p>   awk '{if(NR&gt;5 &amp;&amp; $7&lt;5) printf("%f %f %f %f %f %f %f %.4s\n", $1, $2, $3, $4, $7, $8, $9, $13)}' globk_vel.vel | gmt psvelo -J -R -Se0.06/0.68/5 -A10p+p1p+e1p -W1p -Gblack -L -V -O -K &gt;&gt; $ps<br/> # plot a velocity scale arrow<br/> echo '92.5 16 20 0 0 0 0 20 mm/yr' | gmt psvelo -J -R -A10p+p1p+e1p -W1p -Gblack -Se0.06/0.99/8  -L -V -O -K &gt;&gt; $ps</p>
+<p>These velocities are still in the default reference frame (ITRF2014) because of the default reference file (apr_file) we used. If we want to use (for example) the Sunda plate reference frame, we can set a different option in the glorg.cmd file:</p>
+<p>    globk 6 globk_vel_sunda.prt globk_vel_sunda.log expt.gdl globk.cmd VEL+SUND14<br/> sh_org2vel -file globk_vel_sunda.org</p>
+<p>This produces a new file, globk_vel_sunda.vel in the GAMIT-defined Sunda plate. This works because SUND14 is an option in the glorg.cmd file (it is a word at the start of a line, which will be activated when we pass that command to globk. In this case, activating that line causes GLOBK to use a different .apr file for the IGS sites, which lists their velocities in the Sunda frame, so our velocities will be computed relative to those). Check out the .cmd file for other options.</p>
+<p>Of course, you can also rotate the velocities from ITRF2014 later by applying your own plate rotation parameters using a separate program, but this is beyond the scope of this document.</p>
+<p>Appendix A: Notes on scripting</p>
+<p>In my experience teaching people to use GAMIT/GLOBK, one of the main causes of trouble with the software is that it is very easy to make a small typo or forget a step when running on the command line, which lacks a nice graphical interface to display the status of your run. To avoid these pitfalls, I suggest putting your commands in scripts whenever possible so that (1) you have a record of what exactly you ran, and (2) you can type as little as possible directly into the command line.</p>
+<p>For example, suppose you have already created your customized 'sites.defaults', 'station.info', 'lfile.', 'glorg.cmd' and 'globk.cmd' files, listing your chosen regional IGS sites and with all the correct info for your own sites. Let's put them in a folder my_table_defaults/ .</p>
+<p>Then you can use a simple script to run steps 1-7 all together: save these lines as the file 'run_year.sh':</p>
+<p>#!/bin/bash<br>
+if [[ $# -lt 3 ]]; then<br/> echo "Usage: $0 year doy1 doy2"<br/> echo "Runs sh_gamit and sh_glred for specified days in the year directory"<br/> exit 1<br/> fi<br>
+year=$1<br/> day1=$2<br/> day2=$3<br>
+cd $year<br/> sh_setup -yr $year<br/> cp ../my_table_defaults/lfile. tables/<br/> cp ../my_table_defaults/sites.defaults tables/<br/> cd tables<br/> sh_upd_stnfo -l sd<br/> mv station.info.new station.info<br/> cd ..<br/> sh_gamit -expt expt -s $year $day1 $day2 -pres ELEV -orbit IGSF<br/> cp ../table_defaults/*cmd gsoln/<br/> sh_glred -expt expt -s $year $day1 $year $day2 -opt H G T</p>
+<p>This script assumes that you have put your data in the folder (for example) 2018/rinex, and the customized versions of 'sites.defaults', 'station.info', 'lfile.', 'glorg.cmd' and 'globk.cmd' in the folder my_table_defaults/ . To use it, first use 'chmod' to make the file executable:</p>
+<p>    chmod +x run_year.sh</p>
+<p>Now run it with:</p>
+<p>    ./run_year.sh 2018 071 074</p>
+<p>This will do all the processing described above through step 7. If you want to run for a different set of data (for example, from 2017, days 310 - 321), it's as easy as putting the rinex files in place (in 2017/rinex) and then running a single command:</p>
+<p>    ./run_year.sh 2017 310 321</p>
+<p>A similar script that allows you to make the velocity solutions for all data from all years in one step is left as an exercise to the reader. Also note: the fact that you have automated many steps at once does not exempt you from the need to double-check your results from each step of the way afterwards. Many things can still go wrong and not cause a 'FATAL' error. Happy scripting!</p>
+<h3>Appendix B: Common errors and bug fixes - send me yours!</h3>
+<p>Problem:<br>
+   “No g- or sp3-files available and noftp = Y, cannot continue” <br>
+Solution:<br>
+   You are running sh_gamit with the -noftp option, but forgot to get the gfiles (orbits) in the gfiles/ directory. Run (for example):<br>
+   cd gfiles/<br>
+   sh_get_orbits -orbit igsf -yr 2012 -doy 070 -ndays 6<br>
+   cd ..</p>
+<p>Problem:<br>
+   “-noftp = Y : You must have /home/geodesy/test_processing3/2018/brdc/brdc0710.18n or /home/geodesy/test_processing3/2018/brdc/brdc0710.18n.Z available to continue processing”<br>
+Solution:<br>
+   You are running sh_gamit with the -noftp option, but forgot to get the brdc (nav) files in the brdc/ directory. Run (for example):<br>
+   cd brdc<br>
+   sh_get_nav -yr 2012 -doy 070 -ndays 6<br>
+   cd ..</p>
+<p>Problem: <br>
+   “FATAL  :160615:1736:49.0 FIXDRV/bmake: Ocean loading requested no list or grid file”<br>
+Solution: <br>
+   You may not have downloaded the otl (ocean tidal loading) grid, which is not included in the default gamit installation. Ftp to everest.mit.edu (anonymous login) and download the otl*.grid files from pub/GRIDS/. Place them in your ~/gg/tables directory (you may have to delete some broken links there in order to replace the files.<br>
+Then delete all the intermediate products in the day directory (eg. 071/) produced by sh_gamit and run again.</p>
+<p>Problem:<br>
+   “FATAL  :180713:1848: 8.0 FIXDRV/lib/rstnfo: No match for BAKO 2018  71  0  0  0 in station.info”<br>
+Solution:<br>
+   Your station.info is missing some entries. You need to run “sh_upd_stnfo -l sd”, or “sh_upd_stnfo -files ../rinex/*o”, or remove the command “xstinfo” from your sites.defaults. See the discussion in step 3 above regarding these issues.</p>
+<p>Problem:<br>
+   “FATAL  :180713:1850:44.0 FIXDRV/fixdrv: Sestbl or sittbl errors--see GAMIT.warning”<br>
+Solution:<br>
+   Probably there is a formatting error in your sittbl. This occurs very easily if you have manually edited sittbl., because it is space-sensitive. Any misalignment of the columns or even inclusion of “tab” characters can cause this issue. Check your sittbl. carefully to make sure no lines are misaligned. In the worst case, copy the file again from ~/gg/tables/ and start over.</p>
+</div>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <a class="unm" href="https://eps.unm.edu/" target="_blank" rel="noopener"><img src="/images/unm-logo.png" alt="University of New Mexico" width="70" height="62"></a>
+    <address>
+      Eric O. Lindsey<br>
+      Assistant Professor<br>
+      Department of Earth &amp; Planetary Sciences<br>
+      University of New Mexico<br>
+      Albuquerque, NM 87131
+    </address>
+    <div class="social">
+      <p>Check out my other pages:</p>
+      <a href="https://scholar.google.com/citations?user=LmyS2dAAAAAJ&amp;hl=en&amp;oi=ao" target="_blank" rel="noopener"><img src="/images/icon-scholar.png" alt="Google Scholar" width="31" height="31"></a>
+      <a href="https://www.instagram.com/planetmechanic/" target="_blank" rel="noopener"><img src="/images/icon-instagram.png" alt="Instagram" width="31" height="31"></a>
+      <a href="https://sg.linkedin.com/in/elindsey" target="_blank" rel="noopener"><img src="/images/icon-linkedin.png" alt="LinkedIn" width="31" height="31"></a>
+      <a href="https://github.com/ericlindsey" target="_blank" rel="noopener"><img src="/images/icon-github.png" alt="GitHub" width="31" height="31"></a>
+    </div>
+  </div>
+  <p class="copyright">&copy; 2026 by Eric Lindsey</p>
+</footer>
+</body>
+</html>
